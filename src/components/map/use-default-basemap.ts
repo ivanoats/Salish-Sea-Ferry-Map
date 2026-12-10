@@ -6,8 +6,12 @@ export const DARK_DEFAULT_BASEMAP = "fiord" satisfies BasemapId;
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
+function unsubscribeNothing() {
+  // Nothing was subscribed when matchMedia is unavailable (server render, older test DOMs).
+}
+
 function subscribe(onChange: () => void) {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => {};
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return unsubscribeNothing;
   const query = window.matchMedia(DARK_QUERY);
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
