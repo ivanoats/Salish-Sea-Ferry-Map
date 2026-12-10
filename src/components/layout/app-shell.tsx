@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Checkbox } from "@ark-ui/react/checkbox";
 import { BASEMAPS, type BasemapId } from "@/components/map/basemaps";
 import { FerryMap } from "@/components/map/ferry-map";
+import { useDefaultBasemap } from "@/components/map/use-default-basemap";
 import { LOWTIDE_URL } from "@/components/map/mosquito-fleet";
 import { useVesselPositions } from "@/components/map/use-vessel-positions";
 import { OperatorSection, RouteCount, SidebarFooter, SidebarHeader, ViewSwitch, useRouteFilter } from "@/components/layout/sidebar";
@@ -84,7 +85,10 @@ function BasemapSection({ basemapId, onChange }: { basemapId: BasemapId; onChang
 
 export function AppShell() {
   const filter = useRouteFilter();
-  const [basemapId, setBasemapId] = useState<BasemapId>("positron");
+  const defaultBasemapId = useDefaultBasemap();
+  // Follow the system color scheme until the visitor picks a basemap themselves.
+  const [chosenBasemapId, setBasemapId] = useState<BasemapId | null>(null);
+  const basemapId = chosenBasemapId ?? defaultBasemapId;
   const [showLiveVessels, setShowLiveVessels] = useState(false);
   const [showMosquitoFleet, setShowMosquitoFleet] = useState(false);
   const { vessels, unavailable: vesselsUnavailable } = useVesselPositions(showLiveVessels);
