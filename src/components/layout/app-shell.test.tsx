@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppShell } from "./app-shell";
 
 vi.mock("@/components/map/ferry-map", () => ({
@@ -12,7 +12,28 @@ vi.mock("@/components/map/use-vessel-positions", () => ({
   useVesselPositions: () => ({ vessels: [], unavailable: false }),
 }));
 
+function mockColorScheme(initiallyDark: boolean) {
+  const listeners = new Set<() => void>();
+  const query = {
+    matches: initiallyDark,
+    media: "(prefers-color-scheme: dark)",
+    addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+  };
+  vi.stubGlobal("matchMedia", vi.fn(() => query));
+  return {
+    setDark(dark: boolean) {
+      query.matches = dark;
+      for (const listener of listeners) listener();
+    },
+  };
+}
+
 describe("AppShell", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("lets visitors opt in to the 1908 layer", async () => {
     render(<AppShell />);
 
@@ -45,6 +66,30 @@ describe("AppShell", () => {
 
     fireEvent.change(selector, { target: { value: "osm" } });
     expect(screen.getByTestId("ferry-map")).toHaveAttribute("data-basemap", "osm");
+  });
+
+  it("defaults to Fiord in dark mode and follows color scheme changes", () => {
+    const scheme = mockColorScheme(true);
+    render(<AppShell />);
+
+    const selector = screen.getByRole("combobox", { name: "Basemap" });
+    expect(selector).toHaveValue("fiord");
+    expect(screen.getByTestId("ferry-map")).toHaveAttribute("data-basemap", "fiord");
+
+    act(() => scheme.setDark(false));
+    expect(screen.getByTestId("ferry-map")).toHaveAttribute("data-basemap", "positron");
+
+    act(() => scheme.setDark(true));
+    expect(screen.getByTestId("ferry-map")).toHaveAttribute("data-basemap", "fiord");
+  });
+
+  it("keeps the visitor's basemap choice when the color scheme changes", () => {
+    const scheme = mockColorScheme(true);
+    render(<AppShell />);
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Basemap" }), { target: { value: "liberty" } });
+    act(() => scheme.setDark(false));
+    expect(screen.getByTestId("ferry-map")).toHaveAttribute("data-basemap", "liberty");
   });
 
   it("links visitors to the about page", () => {
