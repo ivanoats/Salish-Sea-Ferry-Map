@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppShell } from "./app-shell";
 
-vi.mock("@/components/map/ferry-map", () => ({
-  FerryMap: ({ basemapId, showMosquitoFleet }: { basemapId: string; showMosquitoFleet: boolean }) => (
+vi.mock("@/components/map/deferred-ferry-map", () => ({
+  DeferredFerryMap: ({ basemapId, showMosquitoFleet }: { basemapId: string; showMosquitoFleet: boolean }) => (
     <div data-testid="ferry-map" data-basemap={basemapId} data-mosquito-fleet={showMosquitoFleet} />
   ),
 }));

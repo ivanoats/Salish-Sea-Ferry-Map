@@ -68,6 +68,8 @@ test.describe("map", () => {
     await page.goto("/");
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Find your way");
+    // Phones hold the map back until the visitor scrolls towards it.
+    await page.getByRole("region", { name: "Salish Sea ferry route map" }).scrollIntoViewIfNeeded();
     await expect(page.locator(".maplibregl-canvas")).toBeVisible();
     await expect.poll(() => routePixels(page), { message: "ferry route lines drawn on the map" }).toBeGreaterThan(500);
 
@@ -91,6 +93,37 @@ test.describe("map", () => {
     await expect.poll(() => routePixels(page), { message: "route lines drawn again" }).toBeGreaterThan(500);
 
     expect(errors).toEqual([]);
+  });
+
+  test("loads the map only once it is near the screen", async ({ page, isMobile }) => {
+    const workerRequests: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/maplibre/")) workerRequests.push(request.url());
+    });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    if (isMobile) {
+      expect(workerRequests).toEqual([]);
+      await expect(page.locator(".maplibregl-canvas")).toHaveCount(0);
+      await page.getByRole("region", { name: "Salish Sea ferry route map" }).scrollIntoViewIfNeeded();
+    }
+    await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+    expect(workerRequests).not.toEqual([]);
+  });
+
+  test("offers a retry when the map fails to download", async ({ page, context }) => {
+    await page.setViewportSize({ width: 412, height: 839 });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    await context.setOffline(true);
+    const map = page.getByRole("region", { name: "Salish Sea ferry route map" });
+    await map.scrollIntoViewIfNeeded();
+    await expect(map.getByRole("alert")).toContainText("The map didn’t load");
+    await expect(page.getByRole("region", { name: "Operators" })).toBeVisible();
+
+    await context.setOffline(false);
+    await map.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   });
 
   test("tells the viewer when live vessel positions are unavailable", async ({ page }) => {

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Checkbox } from "@ark-ui/react/checkbox";
 import { BASEMAPS, type BasemapId } from "@/components/map/basemaps";
-import { FerryMap } from "@/components/map/ferry-map";
+import { DeferredFerryMap } from "@/components/map/deferred-ferry-map";
 import { useDefaultBasemap } from "@/components/map/use-default-basemap";
 import { LOWTIDE_URL } from "@/components/map/mosquito-fleet";
 import { useVesselPositions } from "@/components/map/use-vessel-positions";
@@ -114,7 +114,7 @@ export function AppShell() {
       </aside>
 
       <main className="map-panel">
-        <FerryMap basemapId={basemapId} visibleOperatorIds={filter.visibleOperatorIds} showInactiveRoutes={filter.showInactiveRoutes} showMosquitoFleet={showMosquitoFleet} vessels={vessels} />
+        <DeferredFerryMap basemapId={basemapId} visibleOperatorIds={filter.visibleOperatorIds} showInactiveRoutes={filter.showInactiveRoutes} showMosquitoFleet={showMosquitoFleet} vessels={vessels} />
         <div className="map-caption" aria-hidden="true"><span className="map-caption-dot" /> Salish Sea region</div>
       </main>
     </div>
