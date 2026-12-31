@@ -22,7 +22,7 @@ const LOAD_MARGIN = "300px 0px";
  * and offers a retry.
  */
 export function DeferredFerryMap(props: FerryMapProps) {
-  const placeholderRef = useRef<HTMLDivElement | null>(null);
+  const placeholderRef = useRef<HTMLElement | null>(null);
   const [FerryMap, setFerryMap] = useState<ComponentType<FerryMapProps> | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -52,7 +52,7 @@ export function DeferredFerryMap(props: FerryMapProps) {
   if (FerryMap !== null) return <FerryMap {...props} />;
 
   return (
-    <div ref={placeholderRef} aria-label="Salish Sea ferry route map" role="region" className="map-placeholder">
+    <section ref={placeholderRef} aria-label="Salish Sea ferry route map" className="map-placeholder">
       {failed ? (
         <div role="alert">
           <p>The map didn’t load. Check your connection and try again.</p>
@@ -61,6 +61,6 @@ export function DeferredFerryMap(props: FerryMapProps) {
       ) : (
         <p>Loading map…</p>
       )}
-    </div>
+    </section>
   );
 }
