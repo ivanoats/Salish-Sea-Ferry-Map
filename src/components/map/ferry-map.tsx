@@ -81,7 +81,7 @@ const vesselsToFeatureCollection = (
   })),
 });
 
-interface FerryMapProps {
+export interface FerryMapProps {
   readonly basemapId: BasemapId;
   /** Operator ids currently switched on in the filter panel. */
   readonly visibleOperatorIds: ReadonlySet<OperatorId>;
